@@ -80,7 +80,7 @@ h3{font-size:clamp(40px,4.6vw,68px);line-height:1;margin-top:clamp(36px,4.5vw,68
 .flores button{position:relative;width:100%;display:grid;justify-items:center;gap:14px}
 .flores .forma{width:min(100%,300px);aspect-ratio:.86;transition:scale .5s var(--sair)}
 .flores .trevo{aspect-ratio:1;align-self:center}
-.flores button{grid-template-rows:1fr auto;height:100%}
+.flores button{grid-template-rows:1fr auto;height:100%;scroll-margin-top:72px}
 .flores img{transition:scale .8s var(--sair)}
 .flores button:hover img{scale:1.05}
 .nome{font-size:clamp(30px,3vw,44px);line-height:1.1}
@@ -144,7 +144,7 @@ form .botao{grid-column:1/-1;justify-self:center}
   .rodape{grid-template-columns:1fr;justify-items:center;text-align:center;gap:22px}
   .rodape .botao{order:1}.rodape p:last-child{justify-self:center;text-align:center;order:2}
   .flores{grid-template-columns:1fr 1fr}
-  .paletas label{width:27vw}
+  .paletas label{width:26vw}
   .marcada{width:46px;height:46px;left:auto;right:0}
   .entregas{grid-template-columns:minmax(0,1fr)}
   form{grid-template-columns:1fr}
@@ -182,10 +182,10 @@ form .botao{grid-column:1/-1;justify-self:center}
 <section class="escolha onda" id="flores">
   <h2>Do que você gosta?</h2>
   <p class="dica" role="status">Escolha até quatro flores e quatro plantas.</p>
-  <h3>Flores</h3>
-  <ul class="flores" data-tipo="flor"></ul>
-  <h3>Plantas e folhagens</h3>
-  <ul class="flores" data-tipo="planta"></ul>
+  <h3 id="t-flores">Flores</h3>
+  <ul class="flores" data-tipo="flor" aria-labelledby="t-flores"></ul>
+  <h3 id="t-plantas">Plantas e folhagens</h3>
+  <ul class="flores" data-tipo="planta" aria-labelledby="t-plantas"></ul>
 </section>
 
 <section class="cores onda vira">
@@ -203,8 +203,8 @@ form .botao{grid-column:1/-1;justify-self:center}
 </section>
 
 <section class="entregas onda vira">
-  <div><h2 id="t-entrega" aria-live="polite"></h2><p id="resumo" role="status"></p>
-    <button class="botao" id="proxima" type="button">Ver a próxima entrega</button><a class="botao" id="escolher" href="#flores">Escolher flores</a></div>
+  <div><h2 id="t-entrega" aria-live="polite"></h2><p id="resumo"></p>
+    <button class="botao" id="proxima" type="button">Ver a próxima entrega</button><a class="botao" id="escolher" href="#flores">Escolher flores ou plantas</a></div>
   <div class="colagem"></div>
 </section>
 
@@ -263,7 +263,8 @@ const COLAGENS_GRANDES = [
   [[62, 29, 37, .8, ''], [0, 4, 24, .86, 'gota'], [25, 0, 22, .8, 'arco'], [48, 1, 23, 1, 'trevo'], [73, 0, 22, .92, ''], [0, 38, 30, 1, 'trevo'], [32, 33, 28, .84, ''], [8, 73, 22, .92, ''], [34, 72, 24, .96, 'pilula']],
 ];
 const $ = s => document.querySelector(s);
-const MAXIMO = 4; // de cada tipo
+const MAXIMO = 4; // de cada tipo; ao mudar, rever os textos
+const COLAGEM_PEQUENA = 4; // até quantas escolhas, no total, cabem na colagem de cinco lugares
 let escolhidas = [], entrega = 0;
 const endereco = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${Math.round(w * 1.2)}&q=80`;
 const foto = ([id, alt], w = 700) => `<img src="${endereco(id, w)}" alt="${alt}">`;
@@ -280,21 +281,21 @@ const CHECK = '<span class="marcada"><svg width="26" height="26" viewBox="0 0 26
 // mais buquês completam as cinco
 function fotosDaEntrega(flores, n, buques) {
   const todas = [0, 1].flatMap(i => flores.map(id => FLORES[id].fotos[i]));
-  const lugares = flores.length > MAXIMO ? 8 : 4;
+  const lugares = flores.length > COLAGEM_PEQUENA ? 8 : 4;
   const gosto = todas.slice(0, lugares).map((_, i) => todas[(i + n) % todas.length]);
   const cores = buques.map((_, i) => buques[(i + n) % buques.length]);
   return [cores[0], ...gosto, ...cores.slice(1)].slice(0, lugares + 1);
 }
 for (const f of [['rosa'], ['rosa', 'hera'], ['rosa', 'hera', 'tulipa'], ['rosa', 'hera', 'tulipa', 'trigo'], Object.keys(FLORES).slice(0, 5), Object.keys(FLORES).slice(0, 8)]) for (let n = 0; n < 16; n++) {
   const c = fotosDaEntrega(f, n, PALETAS.solar.fotos);
-  console.assert(new Set(c).size === (f.length > MAXIMO ? 9 : 5) && f.every(id => FLORES[id].fotos.some(x => c.includes(x))), 'entrega errada', f, n);
+  console.assert(new Set(c).size === (f.length > COLAGEM_PEQUENA ? 9 : 5) && f.every(id => FLORES[id].fotos.some(x => c.includes(x))), 'entrega errada', f, n);
 }
 
 function escreverResumo() {
   $('#resumo').textContent = escolhidas.length ? `${gosto()[0].toUpperCase() + gosto().slice(1)}. O gosto é o seu; a combinação muda sempre.` : 'Escolha pelo menos uma flor ou planta para ver o que chega na sua casa.';
 }
 function desenhar() {
-  const tem = escolhidas.length > 0, opcoes = escolhidas.length > MAXIMO ? COLAGENS_GRANDES : COLAGENS, layout = opcoes[entrega % opcoes.length];
+  const tem = escolhidas.length > 0, opcoes = escolhidas.length > COLAGEM_PEQUENA ? COLAGENS_GRANDES : COLAGENS, layout = opcoes[entrega % opcoes.length];
   $('#t-entrega').textContent = !tem ? 'Suas entregas' : entrega ? 'E na próxima, outro arranjo' : 'Seu primeiro arranjo';
   escreverResumo();
   $('#proxima').hidden = !tem;
@@ -303,7 +304,7 @@ function desenhar() {
   $('.colagem').innerHTML = tem ? fotosDaEntrega(escolhidas, entrega, paleta().fotos).map((f, i) => {
     const [x, y, w, r, forma] = layout[i];
     return `<div class="forma ${forma}" style="left:${x}%;top:${y}%;width:${w}%;aspect-ratio:${r};animation-delay:${i * 80}ms">${foto(f)}</div>`;
-  }).join('') : '<p style="margin:0">Suas flores aparecem aqui.</p>';
+  }).join('') : '<p style="margin:0">Suas flores e plantas aparecem aqui.</p>';
 }
 
 document.querySelectorAll('[data-foto]').forEach(el => { const [id, i] = el.dataset.foto.split(' '); el.innerHTML = foto([FLORES[id].fotos[i][0], ''], 900); });
