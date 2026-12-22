@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alva: assinatura de flores</title>
+<meta name="description" content="Protótipo da Alva, uma assinatura de flores que muda a cada entrega e continua com a sua cara.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Sans&family=Roboto+Serif:opsz,wdth,wght@8..144,50..150,300..500&display=swap">
+<!-- Direção inspirada no Muse Design Studio (musestudio.uk), refeita do zero. Fotos: Unsplash (licença gratuita). -->
+<style>
+:root{--branco:#fffdfb;--rosa:#ffe1e9;--manteiga:#fff1bf;--lilas:#f7e3fd;--pessego:#ffe0cf;--ceu:#d8ebf9;--vermelho:#c0102f;
+  --lado:clamp(20px,5.5vw,80px);--u:clamp(7px,(100svh - 262px)/52.5,1vw);--sair:cubic-bezier(.16,1,.3,1);
+  --onda:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath d='M0 46C240 84 420 78 720 40S1220-6 1440 26V80H0Z'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scrollbar-color:var(--vermelho) var(--branco)}
+body{background:var(--branco);color:var(--vermelho);font:400 18px/1.5 "Hedvig Letters Sans",system-ui,sans-serif;caret-color:currentColor;overflow-x:clip}
+::selection{background:var(--vermelho);color:var(--branco)}
+:focus-visible{outline:2px solid currentColor;outline-offset:5px;border-radius:8px}
+[tabindex="-1"]{outline:0}
+h1,h2,h3,.marca,.fita,.passos li,.ritmo span,.nome{font-family:"Roboto Serif",Georgia,serif;font-weight:330;font-variation-settings:"wdth" 50,"opsz" 144;letter-spacing:-.04em}
+h2{font-size:clamp(60px,9.4vw,148px);line-height:.9;text-wrap:balance;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.botao{display:inline-block;background:var(--vermelho);color:#fff;border-radius:99px;padding:17px 32px;text-decoration:none;transition:background .2s}
+.botao:hover{background:#9c0b25}
+.botao:focus-visible{outline-color:var(--vermelho);border-radius:99px}
+.forma{display:block;overflow:hidden;border-radius:16px;background:var(--pessego)}
+.arco{border-radius:50% 50% 16px 16px/40% 40% 16px 16px}
+.trevo{border-radius:0;clip-path:url(#trevo)}
+.pilula{border-radius:999px}
+.gota{border-radius:50% 50% 16px 50%/43% 43% 16px 43%}
+
+section{position:relative;padding:clamp(72px,9vw,136px) var(--lado);background:var(--fundo,var(--branco))}
+.onda::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:5.5vw;background:inherit;-webkit-mask:var(--onda) 0 0/100% 100%;mask:var(--onda) 0 0/100% 100%;pointer-events:none}
+.vira::before{transform:scaleX(-1)}
+
+/* abertura */
+.abertura{min-height:100svh;padding-block:20px calc(5.5vw + 12px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:12px;overflow:clip}
+.topo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.topo a{text-decoration:none}.topo a:hover{text-decoration:underline;text-underline-offset:5px}
+.topo a:last-child{justify-self:end}
+.marca{font-size:48px;line-height:1.1}
+h1{align-self:center;text-align:center;font-size:calc(var(--u)*16);line-height:.98;white-space:nowrap}
+h1>span{display:block}
+h1 .linha{position:relative;z-index:1}
+.trio{position:relative;display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*2.2);margin:calc(var(--u)*-2.4) 0 calc(var(--u)*-3.4)}
+.trio .forma:nth-child(1){width:calc(var(--u)*18);height:calc(var(--u)*24)}
+.trio .forma:nth-child(2){width:calc(var(--u)*22);height:calc(var(--u)*27)}
+.trio .forma:nth-child(3){width:calc(var(--u)*23);height:calc(var(--u)*23)}
+.selo{position:absolute;z-index:2;left:calc(50% + var(--u)*31.5);top:32%;width:calc(var(--u)*10);min-width:84px;animation:girar 28s linear infinite}
+@keyframes girar{to{transform:rotate(1turn)}}
+.rodape{display:grid;grid-template-columns:1fr auto 1fr;gap:32px;align-items:center}
+.rodape p{max-width:23em}.rodape p:last-child{justify-self:end;text-align:right}
+
+/* faixa que corre */
+.faixa{--fundo:var(--manteiga);padding:clamp(20px,3vw,44px) 0 clamp(64px,8vw,120px);overflow-x:clip}
+.fita{display:flex;width:max-content;font-size:clamp(44px,6vw,92px);line-height:1.15;white-space:nowrap;animation:correr 46s linear infinite}
+.faixa:hover .fita{animation-play-state:paused}
+.fita span{padding-right:.7em}
+@keyframes correr{to{transform:translateX(-50%)}}
+
+/* como funciona */
+.como{text-align:center}
+.passos{position:relative;list-style:none;padding:0;max-width:820px;margin:clamp(28px,4vw,56px) auto 0}
+.passos li{font-size:clamp(30px,3.6vw,54px);line-height:1.1;padding:.5em 0 .58em;border-bottom:1.5px solid}
+.passos li:nth-child(n+3){border:0}
+.etiqueta{position:absolute;display:grid;place-items:center;width:168px;height:88px;border-radius:50%;font-size:17px;line-height:1.2}
+.e1{left:-150px;top:22px;background:var(--vermelho);color:var(--branco);rotate:-9deg}
+.e2{right:-132px;bottom:26px;background:var(--rosa);rotate:8deg}
+
+/* flores */
+.escolha{--fundo:var(--lilas);text-align:center}
+.dica{position:sticky;top:14px;z-index:3;width:fit-content;margin:20px auto 0;padding:8px 20px;border-radius:99px;background:var(--lilas)}
+h3{font-size:clamp(40px,4.6vw,68px);line-height:1;margin-top:clamp(36px,4.5vw,68px)}
+.flores{list-style:none;padding:0;margin:clamp(28px,3vw,44px) auto 0;max-width:1240px;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(36px,4vw,60px) clamp(16px,3vw,44px)}
+.flores button{position:relative;width:100%;display:grid;justify-items:center;gap:14px}
+.flores .forma{width:min(100%,300px);aspect-ratio:.86;transition:scale .5s var(--sair)}
+.flores .trevo{aspect-ratio:1;align-self:center}
+.flores button{grid-template-rows:1fr auto;height:100%}
+.flores img{transition:scale .8s var(--sair)}
+.flores button:hover img{scale:1.05}
+.nome{font-size:clamp(30px,3vw,44px);line-height:1.1}
+.marcada{position:absolute;top:4%;left:calc(50% + min(50%,150px) - 62px);width:60px;height:60px;border-radius:50%;background:var(--vermelho);display:grid;place-items:center;scale:0;transition:scale .4s var(--sair)}
+[aria-pressed=true] .marcada{scale:1}
+[aria-pressed=true] .forma{scale:.95}
+[aria-pressed=true] .nome{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em}
+
+/* paleta */
+.cores{--fundo:var(--pessego);text-align:center}
+.paletas{border:0;padding:0;margin:clamp(32px,4vw,60px) auto 0;max-width:1180px;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(24px,3vw,40px) clamp(16px,2.6vw,36px)}
+.paletas label{position:relative;cursor:pointer;width:clamp(96px,15vw,196px);display:grid;justify-items:center;gap:14px}
+.paletas input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.tiras{display:flex;width:100%;aspect-ratio:.8;transition:scale .5s var(--sair)}
+.tiras i{flex:1}
+.paletas .marcada{left:auto;right:-8px;top:-4px}
+.paletas input:checked~.marcada{scale:1}
+.paletas input:checked~.tiras{scale:.95}
+.paletas input:checked~.nome{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em}
+.paletas input:focus-visible~.tiras{outline:2px solid var(--vermelho);outline-offset:5px}
+
+/* ritmo */
+.quando{text-align:center}
+.ritmo{border:0;padding:0;margin:clamp(32px,4vw,60px) auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.ritmo label{position:relative;cursor:pointer}
+.ritmo input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.ritmo span{display:block;padding:.42em .8em .5em;border:1.5px solid;border-radius:99px;font-size:clamp(28px,3vw,46px);line-height:1.1;transition:background .25s,color .25s}
+.ritmo label:hover span{background:var(--rosa)}
+.ritmo input:checked+span{background:var(--vermelho);color:var(--branco);border-color:var(--vermelho)}
+.ritmo input:focus-visible+span{outline:2px solid var(--vermelho);outline-offset:5px}
+
+/* entregas */
+.entregas{--fundo:var(--ceu);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:clamp(32px,5vw,80px)}
+.entregas h2{font-size:clamp(60px,8.4vw,132px)}
+.entregas p{margin:26px 0 32px;max-width:24em}
+.colagem{position:relative;aspect-ratio:1.12}
+.colagem .forma{position:absolute;animation:surgir .8s var(--sair) backwards}
+@keyframes surgir{from{opacity:0;transform:translateY(28px) scale(.94)}}
+.vazio{display:grid;place-items:center;text-align:center;border:1.5px dashed;border-radius:16px;padding:32px}
+
+/* lista de espera */
+.espera{--fundo:var(--rosa);text-align:center;padding-bottom:64px}
+form{max-width:760px;margin:clamp(32px,4vw,56px) auto 0;display:grid;grid-template-columns:1fr 1fr;gap:16px 36px;text-align:left}
+form .botao{grid-column:1/-1;justify-self:center}
+.campo input{display:block;width:100%;padding:10px 0;background:none;border:0;border-bottom:1.5px solid;border-radius:0;font-size:22px}
+.campo input:-webkit-autofill{-webkit-text-fill-color:var(--vermelho);box-shadow:0 0 0 99px var(--rosa) inset}
+.erro{min-height:1.5em;margin-top:6px;font-size:16px}
+#e-flor{grid-column:1/-1;margin:0;text-align:center}
+.nota{margin:28px auto 0;max-width:34em;font-size:16px}
+[hidden]{display:none!important}
+
+@media (max-width:1150px){.etiqueta{display:none}}
+@media (max-width:760px){
+  section{padding-block:64px 84px}
+  .abertura{min-height:auto;padding-block:16px 72px;gap:28px}
+  .topo a:first-child{display:none}.topo{grid-template-columns:auto 1fr}
+  h1{--u:1vw;font-size:17.2vw}
+  .trio{gap:1.8vw;margin:-1vw 0 -3vw}
+  .trio .forma:nth-child(1){width:25vw;height:40vw}.trio .forma:nth-child(2){width:30vw;height:47vw}.trio .forma:nth-child(3){width:29vw;height:29vw}
+  .selo{left:auto;right:-1vw;top:auto;bottom:0;width:21vw}
+  .rodape{grid-template-columns:1fr;justify-items:center;text-align:center;gap:22px}
+  .rodape .botao{order:1}.rodape p:last-child{justify-self:center;text-align:center;order:2}
+  .flores{grid-template-columns:1fr 1fr}
+  .paletas label{width:27vw}
+  .marcada{width:46px;height:46px;left:auto;right:0}
+  .entregas{grid-template-columns:minmax(0,1fr)}
+  form{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="trevo" clipPathUnits="objectBoundingBox"><circle cx=".28" cy=".28" r=".28"/><circle cx=".72" cy=".28" r=".28"/><circle cx=".28" cy=".72" r=".28"/><circle cx=".72" cy=".72" r=".28"/><rect x=".2" y=".2" width=".6" height=".6"/></clipPath></svg>
+<main>
+<section class="abertura">
+  <nav class="topo"><a href="#como">Como funciona</a><span class="marca">Alva</span><a href="#espera">Lista de espera</a></nav>
+  <h1><span class="linha">Flores novas,</span>
+    <span class="trio" aria-hidden="true"><span class="forma arco" data-foto="papoula 0"></span><span class="forma" data-foto="rosa 0"></span><span class="forma trevo" data-foto="peonia 0"></span>
+      <svg class="selo" viewBox="0 0 140 140"><circle cx="70" cy="70" r="69" fill="#fff1bf"/><path id="volta" d="M70 70m-51 0a51 51 0 1 1 102 0a51 51 0 1 1-102 0" fill="none"/><text fill="#c0102f" font-family="Hedvig Letters Sans,sans-serif" font-size="15" letter-spacing="0"><textPath href="#volta" textLength="312">nunca o mesmo arranjo • nunca o mesmo arranjo •</textPath></text><g fill="#c0102f"><circle cx="70" cy="56" r="9"/><circle cx="84" cy="66" r="9"/><circle cx="79" cy="82" r="9"/><circle cx="61" cy="82" r="9"/><circle cx="56" cy="66" r="9"/></g><circle cx="70" cy="71" r="6" fill="#fff1bf"/></svg></span>
+    <span class="linha">com a sua cara</span></h1>
+  <div class="rodape">
+    <p>Uma assinatura de flores. Conte do que você gosta e receba um arranjo diferente a cada entrega.</p>
+    <a class="botao" href="#flores">Contar meu gosto</a>
+    <p>Toda semana, a cada quinze dias ou uma vez por mês. Você escolhe o ritmo.</p>
+  </div>
+</section>
+
+<section class="faixa onda" aria-hidden="true"><div class="fita"></div></section>
+
+<section class="como onda vira" id="como">
+  <h2>Como funciona</h2>
+  <ol class="passos">
+    <li>Você conta do que gosta</li><li>Uma floricultura prepara</li><li>As flores chegam na sua casa</li>
+    <li class="etiqueta e1" aria-hidden="true" style="font:17px/1.2 'Hedvig Letters Sans',sans-serif;letter-spacing:0;padding:0">sem repetir</li>
+    <li class="etiqueta e2" aria-hidden="true" style="font:17px/1.2 'Hedvig Letters Sans',sans-serif;letter-spacing:0;padding:0">do seu jeito</li>
+  </ol>
+</section>
+
+<section class="escolha onda" id="flores">
+  <h2>Do que você gosta?</h2>
+  <p class="dica" role="status">Escolha até quatro flores e quatro plantas.</p>
+  <h3>Flores</h3>
+  <ul class="flores" data-tipo="flor"></ul>
+  <h3>Plantas e folhagens</h3>
+  <ul class="flores" data-tipo="planta"></ul>
+</section>
+
+<section class="cores onda vira">
+  <h2 id="t-cores">Em que cores?</h2>
+  <fieldset class="paletas" aria-labelledby="t-cores"></fieldset>
+</section>
+
+<section class="quando onda">
+  <h2 id="t-ritmo">Em que ritmo?</h2>
+  <fieldset class="ritmo" aria-labelledby="t-ritmo">
+    <label><input type="radio" name="ritmo" value="toda semana"><span>Toda semana</span></label>
+    <label><input type="radio" name="ritmo" value="a cada quinze dias" checked><span>A cada quinze dias</span></label>
+    <label><input type="radio" name="ritmo" value="uma vez por mês"><span>Uma vez por mês</span></label>
+  </fieldset>
+</section>
+
+<section class="entregas onda vira">
+  <div><h2 id="t-entrega" aria-live="polite"></h2><p id="resumo" role="status"></p>
+    <button class="botao" id="proxima" type="button">Ver a próxima entrega</button><a class="botao" id="escolher" href="#flores">Escolher flores</a></div>
+  <div class="colagem"></div>
+</section>
+
+<section class="espera onda" id="espera">
+  <h2 id="t-espera" tabindex="-1">Quer receber?</h2>
+  <form novalidate>
+    <div class="campo"><label for="nome">Seu nome</label><input id="nome" autocomplete="name" aria-describedby="e-nome"><p class="erro" id="e-nome"></p></div>
+    <div class="campo"><label for="email">Seu e-mail</label><input id="email" type="email" autocomplete="email" aria-describedby="e-email"><p class="erro" id="e-email"></p></div>
+    <p class="erro" id="e-flor" role="alert"></p>
+    <button class="botao">Entrar na lista de espera</button>
+  </form>
+  <p class="nota" id="nota" role="status">Este site é um protótipo, com fotos ilustrativas. Nada do que você escrever é enviado ou guardado.</p>
+</section>
+</main>
+<script>
+const FLORES = {
+  papoula: {nome: 'Papoula', forma: 'arco', fotos: [['1709983967481-d738b90bd395', 'Papoulas cor de pêssego'], ['1709983965568-f12171a4b627', 'Papoulas claras']]},
+  tulipa: {nome: 'Tulipa', forma: '', fotos: [['1711465640165-8075044dee10', 'Tulipas cor-de-rosa'], ['1768448601132-67df7d32e5a5', 'Tulipas rosas e lilases']]},
+  peonia: {nome: 'Peônia', forma: 'trevo', fotos: [['1590333133994-d6df4a42017e', 'Peônias cor-de-rosa'], ['1579664872746-55e2a805d705', 'Peônias rosadas com folhas']]},
+  gerbera: {nome: 'Gérbera', forma: 'trevo', fotos: [['1471899236350-e3016bf1e69e', 'Gérbera rosa-clara em fundo azul'], ['1547414912-6fe761a1d88a', 'Gérbera cor-de-rosa']]},
+  rosa: {nome: 'Rosa', forma: 'arco', fotos: [['1692453448108-bc4cfdf1507a', 'Rosas rosa-claras'], ['1604391659919-0cb8c6bb0966', 'Uma rosa cor-de-rosa']]},
+  campo: {nome: 'Flor do campo', forma: '', fotos: [['1717620377517-855df557f1e2', 'Flores brancas miúdas em fundo lilás'], ['1678069198994-e43a9ea2550f', 'Margaridas']]},
+  girassol: {nome: 'Girassol', forma: 'arco', fotos: [['1572565776419-c66d1f503d6c', 'Girassol aberto em fundo claro'], ['1501250523374-8f78abda6b86', 'Botão de girassol abrindo']]},
+  hortensia: {nome: 'Hortênsia', forma: 'trevo', fotos: [['1641366638032-557d4a999d80', 'Hortênsia lilás e azul'], ['1547098842-dcdd773e3390', 'Hortênsias azuis']]},
+  orquidea: {nome: 'Orquídea', forma: '', fotos: [['1610397648930-477b8c7f0943', 'Orquídeas cor-de-rosa'], ['1710524784485-5c77ae822ecc', 'Orquídeas brancas']]},
+  ranunculo: {nome: 'Ranúnculo', forma: 'trevo', fotos: [['1712135596996-3dda241aa9bc', 'Ranúnculos rosados'], ['1712135596173-2bb522bcfd88', 'Ranúnculos em fundo rosa']]},
+  lavanda: {nome: 'Lavanda', forma: 'arco', fotos: [['1565011523534-747a8601f10a', 'Lavanda em vaso claro'], ['1528756514091-dee5ecaa3278', 'Ramos de lavanda']]},
+  lisianto: {nome: 'Lisianto', forma: '', fotos: [['1705818631170-c93e1955ad61', 'Lisiantos cor-de-rosa'], ['1689155259057-c667689490cd', 'Lisianto rosa em fundo branco']]},
+  eucalipto: {nome: 'Eucalipto', tipo: 'planta', forma: 'arco', fotos: [['1709028392538-8231b0d2968c', 'Ramo de eucalipto'], ['1611255550543-b5ecb01dfddc', 'Folhas redondas de eucalipto']]},
+  costela: {nome: 'Costela-de-adão', tipo: 'planta', forma: 'trevo', fotos: [['1615193433340-3bfa7dad461b', 'Folha de costela-de-adão'], ['1615193626516-5455deab0c35', 'Folhas de costela-de-adão']]},
+  pampas: {nome: 'Capim-dos-pampas', tipo: 'planta', forma: '', fotos: [['1570451488142-71d08e1511e3', 'Plumas de capim-dos-pampas'], ['1603388115096-e71e44b67a0d', 'Hastes de capim-dos-pampas']]},
+  samambaia: {nome: 'Samambaia', tipo: 'planta', forma: 'trevo', fotos: [['1560937526-61078e7eb7d8', 'Samambaia em fundo verde-claro'], ['1599416024757-71334210456b', 'Folha de samambaia']]},
+  oliveira: {nome: 'Oliveira', tipo: 'planta', forma: 'arco', fotos: [['1681572028201-0e13e0810714', 'Ramo de oliveira'], ['1675807526300-021be1ee2bdc', 'Oliveira em fundo verde']]},
+  palmeira: {nome: 'Palmeira', tipo: 'planta', forma: 'trevo', fotos: [['1586211354108-eb1c14310641', 'Folha de palmeira'], ['1547575824-440930b53b4d', 'Folha de palmeira em leque']]},
+  trigo: {nome: 'Trigo', tipo: 'planta', forma: '', fotos: [['1646514127239-7dfd08c008b9', 'Hastes de trigo'], ['1744744041812-011c6644161e', 'Espigas de trigo']]},
+  hera: {nome: 'Hera', tipo: 'planta', forma: 'arco', fotos: [['1542573856-6fb0ac193944', 'Hera em parede branca'], ['1563729322989-e351b911b304', 'Hera em tijolos brancos']]},
+};
+// cores das tiras e três buquês de cada paleta
+const PALETAS = {
+  misturada: {nome: 'Misturada', texto: 'com cores misturadas', cores: ['#ec7fa2', '#f6b93b', '#a98bd6', '#f2743e'], fotos: [['1782647862359-9feecdd97933', 'Buquê colorido com flores do campo'], ['1586973699006-2a096c90f847', 'Buquê de tulipas e flores coloridas'], ['1620752379460-d4adfe02a5ce', 'Buquê colorido visto de cima']]},
+  rosada: {nome: 'Rosada', texto: 'em tons rosados', cores: ['#fbd0da', '#f3a3b7', '#e06f90', '#b93d63'], fotos: [['1582794543139-8ac9cb0f7b11', 'Buquê de rosas cor-de-rosa'], ['1689085055401-2e6a7268d6ca', 'Buquê rosado com laço'], ['1533793241176-a270e75ef2ad', 'Buquê de rosas com folhas']]},
+  solar: {nome: 'Solar', texto: 'em tons de amarelo e laranja', cores: ['#fde08a', '#f8bb3c', '#f08a33', '#d9572b'], fotos: [['1603559462493-28a76b619b3a', 'Buquê de flores laranja'], ['1677509095692-35142bbae89b', 'Ranúnculos amarelos e alaranjados'], ['1524048914400-67614a52ffc9', 'Buquê em amarelo e coral']]},
+  lilas: {nome: 'Lilás', texto: 'em tons de lilás', cores: ['#e3d6f5', '#c3aae6', '#9a78cc', '#6d4c9f'], fotos: [['1589296986498-28cd9406425d', 'Flores lilases em vaso branco'], ['1588849289914-5541b37604ef', 'Flores lilases em vaso de vidro'], ['1617709391063-18aafa02589f', 'Jacintos lilases em jarra branca']]},
+  branca: {nome: 'Branca', texto: 'em branco e verde', cores: ['#fffdfb', '#eef0e2', '#b9cba6', '#6f8f62'], fotos: [['1500994802273-2dd2df834939', 'Flores brancas em jarra'], ['1660986559612-70c0fb55a174', 'Buquê branco com folhas'], ['1620740167802-2519857467b4', 'Flores brancas em vaso']]},
+};
+// cada entrega: [esquerda %, topo %, largura %, proporção, forma]; o primeiro lugar é do buquê
+const COLAGENS = [
+  [[28, 14, 44, .8, ''], [0, 0, 31, .8, 'arco'], [1, 52, 29, 1, 'trevo'], [73, 2, 27, .86, 'gota'], [69, 48, 31, .84, '']],
+  [[2, 18, 43, .8, 'arco'], [39, 0, 30, 1, 'trevo'], [68, 8, 32, .82, ''], [42, 56, 27, .9, 'pilula'], [67, 57, 29, .86, 'gota']],
+  [[52, 8, 44, .8, ''], [0, 2, 31, .86, 'gota'], [27, 28, 29, .84, 'arco'], [2, 56, 30, 1, 'trevo'], [38, 65, 27, .9, '']],
+];
+// com mais de quatro escolhas, a colagem passa a ter nove lugares
+const COLAGENS_GRANDES = [
+  [[33, 28, 34, .8, ''], [2, 6, 23, .8, 'arco'], [26, 0, 21, 1, 'trevo'], [48, 1, 22, .86, ''], [72, 7, 26, .86, 'gota'], [1, 41, 30, 1, 'trevo'], [70, 43, 28, .84, ''], [12, 73, 22, .92, ''], [46, 73, 24, 1, 'trevo']],
+  [[0, 8, 37, .8, 'arco'], [38, 0, 22, 1, 'trevo'], [61, 2, 19, .8, 'arco'], [81, 0, 19, .86, ''], [39, 27, 24, .84, ''], [64, 33, 34, 1, 'trevo'], [2, 63, 25, .86, 'gota'], [29, 62, 26, .9, 'pilula'], [60, 73, 22, .92, '']],
+  [[62, 29, 37, .8, ''], [0, 4, 24, .86, 'gota'], [25, 0, 22, .8, 'arco'], [48, 1, 23, 1, 'trevo'], [73, 0, 22, .92, ''], [0, 38, 30, 1, 'trevo'], [32, 33, 28, .84, ''], [8, 73, 22, .92, ''], [34, 72, 24, .96, 'pilula']],
+];
+const $ = s => document.querySelector(s);
+const MAXIMO = 4; // de cada tipo
+let escolhidas = [], entrega = 0;
+const endereco = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${Math.round(w * 1.2)}&q=80`;
+const foto = ([id, alt], w = 700) => `<img src="${endereco(id, w)}" alt="${alt}">`;
+const tipo = id => FLORES[id].tipo || 'flor';
+const quantas = t => escolhidas.filter(id => tipo(id) === t).length;
+const lista = n => n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' e ' + n.at(-1);
+const nomes = () => lista(escolhidas.map(id => FLORES[id].nome.toLowerCase()));
+const ritmo = () => $('[name=ritmo]:checked').value;
+const paleta = () => PALETAS[$('[name=paleta]:checked').value];
+const gosto = () => `${nomes()}, ${paleta().texto}, ${ritmo()}`;
+const CHECK = '<span class="marcada"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14l5.5 5.5L21 8"/></svg></span>';
+
+// um buquê da paleta e quatro fotos seguidas (oito, se houver mais de quatro escolhas), que sempre incluem tudo o que foi escolhido;
+// mais buquês completam as cinco
+function fotosDaEntrega(flores, n, buques) {
+  const todas = [0, 1].flatMap(i => flores.map(id => FLORES[id].fotos[i]));
+  const lugares = flores.length > MAXIMO ? 8 : 4;
+  const gosto = todas.slice(0, lugares).map((_, i) => todas[(i + n) % todas.length]);
+  const cores = buques.map((_, i) => buques[(i + n) % buques.length]);
+  return [cores[0], ...gosto, ...cores.slice(1)].slice(0, lugares + 1);
+}
+for (const f of [['rosa'], ['rosa', 'hera'], ['rosa', 'hera', 'tulipa'], ['rosa', 'hera', 'tulipa', 'trigo'], Object.keys(FLORES).slice(0, 5), Object.keys(FLORES).slice(0, 8)]) for (let n = 0; n < 16; n++) {
+  const c = fotosDaEntrega(f, n, PALETAS.solar.fotos);
+  console.assert(new Set(c).size === (f.length > MAXIMO ? 9 : 5) && f.every(id => FLORES[id].fotos.some(x => c.includes(x))), 'entrega errada', f, n);
+}
+
+function escreverResumo() {
+  $('#resumo').textContent = escolhidas.length ? `${gosto()[0].toUpperCase() + gosto().slice(1)}. O gosto é o seu; a combinação muda sempre.` : 'Escolha pelo menos uma flor ou planta para ver o que chega na sua casa.';
+}
+function desenhar() {
+  const tem = escolhidas.length > 0, opcoes = escolhidas.length > MAXIMO ? COLAGENS_GRANDES : COLAGENS, layout = opcoes[entrega % opcoes.length];
+  $('#t-entrega').textContent = !tem ? 'Suas entregas' : entrega ? 'E na próxima, outro arranjo' : 'Seu primeiro arranjo';
+  escreverResumo();
+  $('#proxima').hidden = !tem;
+  $('#escolher').hidden = tem;
+  $('.colagem').classList.toggle('vazio', !tem);
+  $('.colagem').innerHTML = tem ? fotosDaEntrega(escolhidas, entrega, paleta().fotos).map((f, i) => {
+    const [x, y, w, r, forma] = layout[i];
+    return `<div class="forma ${forma}" style="left:${x}%;top:${y}%;width:${w}%;aspect-ratio:${r};animation-delay:${i * 80}ms">${foto(f)}</div>`;
+  }).join('') : '<p style="margin:0">Suas flores aparecem aqui.</p>';
+}
+
+document.querySelectorAll('[data-foto]').forEach(el => { const [id, i] = el.dataset.foto.split(' '); el.innerHTML = foto([FLORES[id].fotos[i][0], ''], 900); });
+$('.fita').innerHTML = Array(4).fill('<span>Um arranjo diferente</span><span>do jeito que você gosta</span><span>na sua casa</span>').join('');
+document.querySelectorAll('.flores').forEach(ul => { ul.innerHTML = Object.entries(FLORES).filter(([id]) => tipo(id) === ul.dataset.tipo).map(([id, f]) =>
+  `<li><button type="button" aria-pressed="false" data-id="${id}"><span class="forma ${f.forma}">${foto([f.fotos[0][0], ''], 600).replace('<img', '<img loading="lazy"')}</span><span class="nome">${f.nome}</span>${CHECK}</button></li>`).join(''); });
+$('.paletas').innerHTML = Object.entries(PALETAS).map(([id, p], i) =>
+  `<label><input type="radio" name="paleta" value="${id}"${i ? '' : ' checked'}><span class="forma arco tiras">${p.cores.map(c => `<i style="background:${c}"></i>`).join('')}</span><span class="nome">${p.nome}</span>${CHECK}</label>`).join('');
+
+$('.escolha').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const id = b.dataset.id, tem = escolhidas.includes(id);
+  if (!tem && quantas(tipo(id)) === MAXIMO) { $('.dica').textContent = `Você já escolheu quatro ${tipo(id) === 'flor' ? 'flores' : 'plantas'}. Toque em uma delas para trocar.`; return; }
+  escolhidas = tem ? escolhidas.filter(x => x !== id) : [...escolhidas, id];
+  b.setAttribute('aria-pressed', !tem);
+  entrega = 0;
+  $('#e-flor').textContent = '';
+  $('.dica').textContent = escolhidas.length ? `Flores: ${quantas('flor')} de ${MAXIMO}. Plantas: ${quantas('planta')} de ${MAXIMO}.` : 'Escolha até quatro flores e quatro plantas.';
+  desenhar();
+});
+$('.ritmo').addEventListener('change', escreverResumo);
+$('.paletas').addEventListener('change', () => { entrega = 0; desenhar(); });
+$('#proxima').addEventListener('click', () => { entrega++; desenhar(); });
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const nome = $('#nome'), email = $('#email');
+  const erros = [[nome, nome.value.trim() ? '' : 'Escreva seu nome.'],
+    [email, !email.value.trim() ? 'Escreva seu e-mail.' : email.validity.valid ? '' : 'Confira o e-mail. Exemplo: nome@email.com']];
+  for (const [campo, msg] of erros) { $('#e-' + campo.id).textContent = msg; campo.setAttribute('aria-invalid', !!msg); }
+  const primeiro = erros.find(x => x[1]);
+  $('#e-flor').innerHTML = escolhidas.length ? '' : 'Falta escolher pelo menos uma flor ou planta. <a href="#flores">Escolher agora</a>';
+  if (primeiro) return primeiro[0].focus();
+  if (!escolhidas.length) return $('#e-flor a').focus();
+  $('#t-espera').textContent = `Até breve, ${nome.value.trim().split(/\s+/)[0]}`;
+  $('#nota').textContent = `Seu gosto: ${gosto()}. ` + 'Como este site é um protótipo, nada foi enviado nem guardado.';
+  $('form').reset();
+  $('form').hidden = true;
+  $('#t-espera').focus();
+});
+desenhar();
+</script>
+</body>
+</html>
